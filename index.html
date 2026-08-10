@@ -3,186 +3,376 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FD Rate Aggregator</title>
+<title>Indian Banks - FD Rate Links</title>
+
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: Arial, sans-serif; background:#f5f7fb; color:#172033; }
-  .wrap { max-width:1100px; margin:0 auto; padding:28px 18px 50px; }
-  header { background:#172033; color:white; padding:28px; border-radius:18px; margin-bottom:22px; }
-  h1 { margin:0 0 8px; font-size:30px; }
-  header p { margin:0; opacity:.8; }
-  .toolbar { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0; }
-  input, select { padding:11px 13px; border:1px solid #d7dce5; border-radius:9px; background:white; font-size:14px; }
-  input { flex:1; min-width:220px; }
-  .bank { background:white; border:1px solid #e3e7ee; border-radius:16px; margin:16px 0; overflow:hidden; box-shadow:0 3px 12px rgba(0,0,0,.04); }
-  .bank-head { display:flex; align-items:center; gap:16px; padding:18px 20px; border-bottom:1px solid #edf0f4; }
-  .logo { width:58px; height:58px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; background:#eef2f7; }
-  .bank-title { flex:1; }
-  .bank-title h2 { margin:0 0 5px; font-size:20px; }
-  .meta { font-size:12px; color:#667085; }
-  .official { text-decoration:none; color:#1456c0; font-size:13px; font-weight:600; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:13px 20px; border-bottom:1px solid #f0f2f5; font-size:14px; }
-  th { background:#fafbfc; color:#667085; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
-  tr:last-child td { border-bottom:0; }
-  .rate { font-weight:700; }
-  .senior { color:#087443; font-weight:600; }
-  .note { font-size:12px; color:#667085; padding:14px 20px; background:#fafbfc; }
-  .empty { padding:25px; text-align:center; color:#667085; }
-  footer { margin-top:22px; font-size:12px; color:#667085; line-height:1.5; }
-  @media(max-width:650px) {
-    .bank-head { align-items:flex-start; }
-    table { font-size:13px; }
-    th,td { padding:11px 10px; }
-    .official { display:none; }
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <h1>FD Rate Aggregator</h1>
-  <p>Compare domestic retail Fixed Deposit rates in one place.</p>
-</header>
-
-<div class="toolbar">
-  <input id="search" placeholder="Search bank or tenure...">
-  <select id="customer">
-    <option value="regular">Regular Customer</option>
-    <option value="senior">Senior Citizen (+0.50% where applicable)</option>
-  </select>
-</div>
-
-<div id="banks"></div>
-
-<footer>
-  <strong>Important:</strong> Rates shown here are for comparison only and can change.
-  Always verify the applicable rate, deposit amount, tenure, senior-citizen eligibility,
-  premature withdrawal rules and other terms on the bank's official page before booking an FD.
-</footer>
-</div>
-
-<script>
-const banks = [
-  {
-    name: "AU Small Finance Bank",
-    short: "AU",
-    logo: "AU",
-    url: "https://www.aubank.in/interest-rates/",
-    updated: "Verify current rate on official page",
-    seniorExtra: 0.50,
-    rates: [
-      ["7 days – 1 month 15 days", "3.50%"],
-      ["1 month 16 days – 3 months", "4.25%"],
-      ["3 months 1 day – 6 months", "5.00%"],
-      ["6 months 1 day – 12 months", "6.50%"],
-      ["12 months 1 day – 15 months", "7.00%"],
-      ["15 months 1 day – 24 months", "7.10%"],
-      ["24 months 1 day – 36 months", "7.10%"],
-      ["36 months 1 day – 60 months", "7.10%"],
-      ["60 months 1 day – 120 months", "7.10%"]
-    ]
-  },
-  {
-    name: "Equitas Small Finance Bank",
-    short: "EQ",
-    logo: "EQ",
-    url: "https://equitas.bank.in/personal-banking/save/fixed-deposits/fixed-deposit/",
-    updated: "Effective 02 Feb 2026",
-    seniorExtra: 0.50,
-    rates: [
-      ["7 – 14 days", "3.50%"],
-      ["15 – 29 days", "3.50%"],
-      ["30 – 45 days", "4.00%"],
-      ["46 – 62 days", "4.75%"],
-      ["63 – 90 days", "4.75%"],
-      ["91 – 120 days", "5.25%"],
-      ["121 – 180 days", "5.25%"],
-      ["181 – 210 days", "6.35%"],
-      ["211 – 270 days", "6.35%"],
-      ["271 – 364 days", "6.35%"],
-      ["1 year – 443 days", "6.90%"],
-      ["444 days", "6.90%"],
-      ["445 days – 18 months", "6.90%"],
-      ["18 months 1 day – 2 years", "6.90%"],
-      ["2 years 1 day – 776 days", "7.00%"],
-      ["777 days", "7.00%"],
-      ["778 – 887 days", "7.00%"],
-      ["888 days", "7.20%"],
-      ["889 days – 3 years", "7.00%"],
-      ["3 years 1 day – 10 years", "7.00%"]
-    ]
-  },
-  {
-    name: "Ujjivan Small Finance Bank",
-    short: "UJ",
-    logo: "UJ",
-    url: "https://www.ujjivansfb.bank.in/personal/deposits/latest-fixed-deposit-interest-rates",
-    updated: "Effective 22 Jun 2026",
-    seniorExtra: 0.50,
-    rates: [
-      ["7 – 29 days", "3.50%"],
-      ["30 – 89 days", "4.15%"],
-      ["90 – 179 days", "4.65%"],
-      ["180 days", "6.00%"],
-      ["6 months – <1 year", "5.50%"],
-      ["1 year – <2 years", "7.25%"],
-      ["2 years", "7.80%"],
-      ["2 years 1 day – 3 years", "7.25%"],
-      ["3 years 1 day – 3 years 6 months", "7.55%"],
-      [">3 years 6 months – 5 years", "7.20%"],
-      ["5 years 1 day", "7.30%"],
-      ["5 years 2 days – 10 years", "6.50%"]
-    ]
-  }
-];
-
-function render() {
-  const q = document.getElementById("search").value.toLowerCase().trim();
-  const mode = document.getElementById("customer").value;
-  const box = document.getElementById("banks");
-  box.innerHTML = "";
-
-  const filtered = banks.filter(b =>
-    b.name.toLowerCase().includes(q) ||
-    b.rates.some(r => r[0].toLowerCase().includes(q))
-  );
-
-  if (!filtered.length) {
-    box.innerHTML = '<div class="empty">No matching bank or tenure found.</div>';
-    return;
-  }
-
-  filtered.forEach(b => {
-    const rows = b.rates.map(r => {
-      const base = parseFloat(r[1]);
-      const rate = mode === "senior" ? (base + b.seniorExtra).toFixed(2) + "%" : r[1];
-      return `<tr><td>${r[0]}</td><td class="rate">${rate}</td><td class="senior">${mode === "senior" ? "+0.50%" : "—"}</td></tr>`;
-    }).join("");
-
-    box.insertAdjacentHTML("beforeend", `
-      <section class="bank">
-        <div class="bank-head">
-          <div class="logo">${b.logo}</div>
-          <div class="bank-title">
-            <h2>${b.name}</h2>
-            <div class="meta">${b.updated} · Retail domestic FD · Rates subject to change</div>
-          </div>
-          <a class="official" href="${b.url}" target="_blank" rel="noopener">Official FD rates ↗</a>
-        </div>
-        <table>
-          <thead><tr><th>Tenure</th><th>Interest Rate p.a.</th><th>Senior Citizen</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-        <div class="note">Senior-citizen rate is shown as +0.50% where applicable. Check the bank's official page for exact eligibility and exceptions.</div>
-      </section>
-    `);
-  });
+* {
+    box-sizing: border-box;
 }
 
-document.getElementById("search").addEventListener("input", render);
-document.getElementById("customer").addEventListener("change", render);
-render();
-</script>
+body {
+    margin: 0;
+    background: #f5f7fb;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #172033;
+}
+
+.page {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 30px 18px 50px;
+}
+
+h1 {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #667085;
+    margin: 0 0 25px;
+    font-size: 14px;
+}
+
+.bank-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+}
+
+.bank-card {
+    min-height: 165px;
+    background: #ffffff;
+    border: 1px solid #e1e6ee;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #172033;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    transition: 0.15s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.035);
+}
+
+.bank-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    border-color: #b9c4d4;
+}
+
+.logo-box {
+    width: 110px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.logo-box img {
+    width: 100px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.bank-name {
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+}
+
+@media (max-width: 1000px) {
+    .bank-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .bank-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page {
+        padding: 20px 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <h1>Indian Banks - FD Rate Links</h1>
+
+    <p class="subtitle">
+        Click any bank to open its official FD / deposit interest-rate page.
+    </p>
+
+    <div class="bank-grid">
+        
+      <a class="bank-card" href="https://www.bankofbaroda.in/personal-banking/investments/fixed-deposits" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/bank-of-baroda.png" alt="Bank of Baroda logo">
+        </div>
+        <div class="bank-name">Bank of Baroda</div>
+      </a>
+    
+      <a class="bank-card" href="https://bankofindia.co.in/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/bank-of-india.png" alt="Bank of India logo">
+        </div>
+        <div class="bank-name">Bank of India</div>
+      </a>
+    
+      <a class="bank-card" href="https://bankofmaharashtra.in/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/bank-of-maharashtra.png" alt="Bank of Maharashtra logo">
+        </div>
+        <div class="bank-name">Bank of Maharashtra</div>
+      </a>
+    
+      <a class="bank-card" href="https://canarabank.com/pages/deposit-interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/canara-bank.png" alt="Canara Bank logo">
+        </div>
+        <div class="bank-name">Canara Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.centralbankofindia.co.in/en/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/central-bank-of-india.png" alt="Central Bank of India logo">
+        </div>
+        <div class="bank-name">Central Bank of India</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.indianbank.in/deposit-interest-rates/" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/indian-bank.png" alt="Indian Bank logo">
+        </div>
+        <div class="bank-name">Indian Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.iob.in/Interest-Rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/indian-overseas-bank.png" alt="Indian Overseas Bank logo">
+        </div>
+        <div class="bank-name">Indian Overseas Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://punjabandsindbank.co.in/content/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/punjab-sind-bank.png" alt="Punjab & Sind Bank logo">
+        </div>
+        <div class="bank-name">Punjab & Sind Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.pnbindia.in/interest-rates.html" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/punjab-national-bank.png" alt="Punjab National Bank logo">
+        </div>
+        <div class="bank-name">Punjab National Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://sbi.co.in/web/interest-rates/deposit-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/state-bank-of-india.png" alt="State Bank of India logo">
+        </div>
+        <div class="bank-name">State Bank of India</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.ucobank.com/interest-rate" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/uco-bank.png" alt="UCO Bank logo">
+        </div>
+        <div class="bank-name">UCO Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.unionbankofindia.co.in/en/interest-rate" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/union-bank-of-india.png" alt="Union Bank of India logo">
+        </div>
+        <div class="bank-name">Union Bank of India</div>
+      </a>
+  
+
+      <a class="bank-card" href="https://equitas.bank.in/strapi-dev/uploads/Overall_Interest_Rates_1_e204130126.pdf" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/equitas-small-finance-bank.png" alt="Equitas Small Finance Bank logo">
+        </div>
+        <div class="bank-name">Equitas Small Finance Bank</div>
+      </a>
+
+      <a class="bank-card" href="https://www.ujjivansfb.bank.in/personal/deposits/latest-fixed-deposit-interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/ujjivan-small-finance-bank.png" alt="Ujjivan Small Finance Bank logo">
+        </div>
+        <div class="bank-name">Ujjivan Small Finance Bank</div>
+      </a>
+
+      <a class="bank-card" href="https://www.aubank.in/interest-rates/" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/au-small-finance-bank.png" alt="AU Small Finance Bank logo">
+        </div>
+        <div class="bank-name">AU Small Finance Bank</div>
+      </a>
+
+      <a class="bank-card" href="https://www.idfcfirstbank.com/personal-banking/deposits/fixed-deposit" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/idfc-first-bank.png" alt="IDFC FIRST Bank logo">
+        </div>
+        <div class="bank-name">IDFC FIRST Bank</div>
+      </a>
+
+
+    <a class="bank-card" href="http://www.jnsbjodhpurnagrikbank.com/interestrates.html" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/jodhpur-nagrik-sahkari-bank.png" alt="Jodhpur Nagrik Sahkari Bank logo">
+        </div>
+        <div class="bank-name">Jodhpur Nagrik Sahkari Bank</div>
+      </a>
+
+
+      <a class="bank-card" href="https://karnatakabank.com/personal/term-deposits/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/karnataka-bank.png" alt="Karnataka Bank logo">
+        </div>
+        <div class="bank-name">Karnataka Bank</div>
+      </a>
+
+
+    <a class="bank-card" href="https://www.idfcfirstbank.com/personal-banking/deposits/fixed-deposit" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/utkarsh-bank.png" alt="Utkarsh Bank logo">
+        </div>
+        <div class="bank-name">Utkarsh Small Finance Bank</div>
+      </a>
+
+      <a class="bank-card" href="https://www.axisbank.com/docs/default-source/interest-rates/interest-rates-on-domestic-deposits.pdf" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/axis-bank.png" alt="Axis Bank logo">
+        </div>
+        <div class="bank-name">Axis Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.dcbbank.com/cms/showpage/page/deposit-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/dcb-bank.png" alt="DCB Bank logo">
+        </div>
+        <div class="bank-name">DCB Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.dhan.bank/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/dhanlaxmi-bank.png" alt="Dhanlaxmi Bank logo">
+        </div>
+        <div class="bank-name">Dhanlaxmi Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/hdfc-bank.png" alt="HDFC Bank logo">
+        </div>
+        <div class="bank-name">HDFC Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.federalbank.co.in/deposit-rate" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/federal-bank.png" alt="Federal Bank logo">
+        </div>
+        <div class="bank-name">Federal Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.hsbc.co.in/accounts/products/fixed-deposits/" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/hsbc-bank.png" alt="HSBC Bank logo">
+        </div>
+        <div class="bank-name">HSBC Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.icicibank.com/personal-banking/deposits/fixed-deposit" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/icici-bank.png" alt="ICICI Bank logo">
+        </div>
+        <div class="bank-name">ICICI Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.idbi.bank.in/interest-rates.aspx" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/idbi-bank.png" alt="IDBI Bank logo">
+        </div>
+        <div class="bank-name">IDBI Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.indusind.com/in/en/personal/rates-and-charges.html" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/indusind-bank.png" alt="IndusInd Bank logo">
+        </div>
+        <div class="bank-name">IndusInd Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.rblbank.com/rates-and-charges" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/rbl-bank.png" alt="RBL Bank logo">
+        </div>
+        <div class="bank-name">RBL Bank</div>
+      </a>
+    
+
+    
+      <a class="bank-card" href="https://www.kotak.com/bank/common/allrates.htm" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/kotak-mahindra-bank.png" alt="Kotak Mahindra Bank logo">
+        </div>
+        <div class="bank-name">Kotak Mahindra Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://www.yesbank.in/about-us/investor-relations/financial-information/rates-and-charges" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/yes-bank.png" alt="YES Bank logo">
+        </div>
+        <div class="bank-name">YES Bank</div>
+      </a>
+    
+      <a class="bank-card" href="https://bandhanbank.com/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/bandhan-bank.png" alt="Bandhan Bank logo">
+        </div>
+        <div class="bank-name">Bandhan Bank</div>
+      </a>
+    
+     
+    
+      <a class="bank-card" href="http://www.rmgb.in/ChargesRate.aspx#menu2" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/rmgb.png" alt="RMGB logo">
+        </div>
+        <div class="bank-name">RMGB</div>
+      </a>
+    
+      
+    
+     
+    
+
+    
+      <a class="bank-card" href="https://www.janabank.com/interest-rates" target="_blank" rel="noopener noreferrer">
+        <div class="logo-box">
+          <img src="logos/jana-small-finance-bank.png" alt="Jana Small Finance Bank logo">
+        </div>
+        <div class="bank-name">Jana Small Finance Bank</div>
+      </a>
+    
+  
+    
+    </div>
+
+</div>
+
 </body>
 </html>
